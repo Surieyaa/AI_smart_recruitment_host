@@ -1,0 +1,31 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+# Deploy: push this repo to GitHub, then in Render click
+# New -> Blueprint and point it at the repo. This configures the FREE
+# web service plan.
+#
+# IMPORTANT: this uses requirements-lite.txt (no torch/sentence-transformers)
+# and DISABLE_BERT=1, because Render free's 512MB RAM is not enough to
+# load Sentence-BERT at runtime — it OOM-crashes. The app automatically
+# falls back to a TF-IDF-based semantic similarity (utils/matcher.py),
+# which is still a real similarity model, just not BERT-based. Skill
+# extraction, ATS scoring, ranking, question generation, PDF reports,
+# etc. all work exactly the same either way.
+#
+# If you upgrade to a paid plan with more RAM (Starter+ / Standard),
+# you can switch to full Sentence-BERT: change buildCommand below to
+# install requirements.txt instead of requirements-lite.txt, and
+# remove/set DISABLE_BERT to 0.
+services:
+  - type: web
+    name: ai-smart-recruitment
+    env: python
+    plan: free
+    buildCommand: "pip install -r requirements-lite.txt"
+    startCommand: "gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 2 --timeout 120"
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DISABLE_BERT
+        value: "1"
+      - key: PYTHON_VERSION
+        value: 3.11.9

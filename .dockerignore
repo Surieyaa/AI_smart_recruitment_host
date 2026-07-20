@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+instance/recruitment.db
+uploads/*
+reports/*
+!uploads/.gitkeep
+!reports/.gitkeep
+.git/
+.gitignore
+*.md
+AI_Smart_Recruitment_Colab.ipynb
